@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [".", "train"]
+
+[package]
+name = "range-token"
+version = "0.1.0"
+edition = "2024"
+
+
+[dependencies]
+arithmetic-coding-core = "0.4.0"
+
+base64-simd = "0.8.0"
+thiserror = "2.0.11"
+
+# look ma, no serde
+struson = "0.6.0"
+trie-rs = "0.4.2"
+
+crypto-bigint = { version = "0.6.1", default-features = false }
+
+[dev-dependencies]
+train = { path = "train" }
+
+[patch.crates-io]
+# fork to disable rayon feature
+# https://github.com/laysakura/louds-rs/pull/17
+louds-rs = { git = "https://github.com/DCNick3/louds-rs.git", rev = "7d6ccc90a9577fcae142d84f55df68644feb5f15" }
