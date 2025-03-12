@@ -16,6 +16,12 @@ pub mod nlp;
 #[cfg(test)]
 mod tests;
 
+#[cfg(feature = "capi")]
+pub mod capi;
+#[cfg(feature = "capi")]
+pub use capi::*;
+
+/// cbindgen:ignore
 pub const VERSION: char = '1';
 const PREFIX: &str = "BCT$";
 

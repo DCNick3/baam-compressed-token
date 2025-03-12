@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>BaamCompressedToken</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OutputType>Library</OutputType>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <DirectPInvoke Include="baam_compressed_token" />
+    <NativeLibrary Include="native/linux-x64/lib/libbaam_compressed_token.a"/>
+
+    <None Include="native/linux-x64/lib/libbaam_compressed_token.so" CopyToOutputDirectory="Always" Link="%(Filename)%(Extension)" Pack="true" PackagePath="runtimes/linux-x64/native/%(Filename)%(Extension)" />
+    <None Include="native/linux-x64/lib/libbaam_compressed_token.a" Pack="true" PackagePath="runtimes/linux-x64/native/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

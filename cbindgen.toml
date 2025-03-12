@@ -1,0 +1,7 @@
+header = "// NINIKA"
+#sys_includes = ["stddef.h", "stdint.h", "stdlib.h"]
+no_includes = true
+include_guard = "BAAM_COMPRESSED_TOKEN_H"
+tab_width = 4
+style = "Type"
+language = "C"

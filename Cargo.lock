@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "anyhow"
+version = "1.0.97"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dcfed56ad506cb2c684a14971b8861fdc3baaaae314b9e5f9bb532cbe3ba7a4f"
+
+[[package]]
 name = "arithmetic-coding-core"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -16,6 +22,20 @@ name = "autocfg"
 version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ace50bade8e6234aa140d9a2f552bbee1db4d353f69b8217bc503490fc1a9f26"
+
+[[package]]
+name = "baam-compressed-token"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "arithmetic-coding-core",
+ "base64-simd",
+ "crypto-bigint",
+ "struson",
+ "thiserror 2.0.12",
+ "train",
+ "trie-rs",
+]
 
 [[package]]
 name = "base64-simd"
@@ -146,19 +166,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c1f1914ce909e1658d9907913b4b91947430c7d9be598b15a1912935b8c04801"
 dependencies = [
  "proc-macro2",
-]
-
-[[package]]
-name = "range-token"
-version = "0.1.0"
-dependencies = [
- "arithmetic-coding-core",
- "base64-simd",
- "crypto-bigint",
- "struson",
- "thiserror 2.0.12",
- "train",
- "trie-rs",
 ]
 
 [[package]]
