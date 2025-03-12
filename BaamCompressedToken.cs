@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace BaamCompressedToken;
+namespace Baam.CompressedToken;
 
 
 public class BaamTokenCompressor : SafeHandle 

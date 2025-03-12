@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
 
-namespace BaamCompressedToken;
+namespace Baam.CompressedToken;
 
 
 internal unsafe partial class BaamCompressedTokenInterop
