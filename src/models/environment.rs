@@ -4,7 +4,7 @@ pub struct EnvironmentModelImpl {
     environment_count: u32,
 }
 
-impl arithmetic_coding_core::one_shot::Model for EnvironmentModelImpl {
+impl arithmetic_coding::one_shot::Model for EnvironmentModelImpl {
     type Symbol = u32;
     type ValueError = Infallible;
     type B = u64;
@@ -22,8 +22,8 @@ impl arithmetic_coding_core::one_shot::Model for EnvironmentModelImpl {
     }
 }
 
-pub type EnvironmentModel = arithmetic_coding_core::one_shot::Wrapper<EnvironmentModelImpl>;
+pub type EnvironmentModel = EnvironmentModelImpl;
 
 pub fn new(environment_count: u32) -> EnvironmentModel {
-    EnvironmentModel::new(EnvironmentModelImpl { environment_count })
+    EnvironmentModelImpl { environment_count }
 }

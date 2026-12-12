@@ -6,8 +6,7 @@ use crate::{
 };
 
 pub mod base45ish;
-pub mod bit_io;
-mod codec;
+
 pub mod context;
 pub mod encodings;
 pub mod jwt;
@@ -22,7 +21,8 @@ pub mod capi;
 pub use capi::*;
 
 /// cbindgen:ignore
-pub const VERSION: char = '1';
+// The upstream interval arithmetic produces a distinct token format.
+pub const VERSION: char = '2';
 const PREFIX: &str = "BCT$";
 
 #[derive(Debug, thiserror::Error)]

@@ -5,7 +5,7 @@ pub struct SubjectModelImpl<'a> {
     len: usize,
 }
 
-impl<'a> arithmetic_coding_core::fixed_length::Model for SubjectModelImpl<'a> {
+impl<'a> arithmetic_coding::fixed_length::Model for SubjectModelImpl<'a> {
     type Symbol = u32;
     type ValueError = Infallible;
     type B = u64;
@@ -37,7 +37,7 @@ impl<'a> arithmetic_coding_core::fixed_length::Model for SubjectModelImpl<'a> {
     }
 }
 
-pub type SubjectModel<'a> = arithmetic_coding_core::fixed_length::Wrapper<SubjectModelImpl<'a>>;
+pub type SubjectModel<'a> = arithmetic_coding::fixed_length::Wrapper<SubjectModelImpl<'a>>;
 
 pub fn new(cdf: &[u32], len: usize) -> SubjectModel {
     SubjectModel::new(SubjectModelImpl { cdf, len })
@@ -47,7 +47,7 @@ pub fn new(cdf: &[u32], len: usize) -> SubjectModel {
 mod tests {
     use std::ops::Range;
 
-    use arithmetic_coding_core::fixed_length::Model as _;
+    use arithmetic_coding::fixed_length::Model as _;
 
     use crate::models::subject::SubjectModelImpl;
 

@@ -4,7 +4,7 @@ pub struct FixedBytesModelImpl {
     byte_count: usize,
 }
 
-impl arithmetic_coding_core::fixed_length::Model for FixedBytesModelImpl {
+impl arithmetic_coding::fixed_length::Model for FixedBytesModelImpl {
     type Symbol = u8;
     type ValueError = Infallible;
     type B = u64;
@@ -26,7 +26,7 @@ impl arithmetic_coding_core::fixed_length::Model for FixedBytesModelImpl {
     }
 }
 
-pub type FixedBytesModel = arithmetic_coding_core::fixed_length::Wrapper<FixedBytesModelImpl>;
+pub type FixedBytesModel = arithmetic_coding::fixed_length::Wrapper<FixedBytesModelImpl>;
 
 pub fn new(byte_count: usize) -> FixedBytesModel {
     FixedBytesModel::new(FixedBytesModelImpl { byte_count })

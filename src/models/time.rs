@@ -11,7 +11,7 @@ const EPOCH_END: u64 = 3313515600;
 #[error("Timestamp out of supported range")]
 pub struct OutOfRangeError;
 
-impl arithmetic_coding_core::one_shot::Model for TimeModelImpl {
+impl arithmetic_coding::one_shot::Model for TimeModelImpl {
     type Symbol = u64;
     type ValueError = OutOfRangeError;
     type B = u64;
@@ -36,8 +36,8 @@ impl arithmetic_coding_core::one_shot::Model for TimeModelImpl {
     }
 }
 
-pub type TimeModel = arithmetic_coding_core::one_shot::Wrapper<TimeModelImpl>;
+pub type TimeModel = TimeModelImpl;
 
 pub fn new() -> TimeModel {
-    TimeModel::new(TimeModelImpl)
+    TimeModelImpl
 }
