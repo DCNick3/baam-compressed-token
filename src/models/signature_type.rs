@@ -6,10 +6,10 @@ pub struct SignatureTypeModelImpl;
 
 impl arithmetic_coding::one_shot::Model for SignatureTypeModelImpl {
     type Symbol = SignatureType;
-    type ValueError = Infallible;
+    type Error = Infallible;
     type B = u64;
 
-    fn probability(&self, &ty: &Self::Symbol) -> Result<Range<Self::B>, Self::ValueError> {
+    fn probability(&self, &ty: &Self::Symbol) -> Result<Range<Self::B>, Self::Error> {
         Ok(match ty {
             SignatureType::HS256 => 0..1,
             SignatureType::ES256 => 1..2,

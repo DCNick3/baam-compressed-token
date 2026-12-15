@@ -7,10 +7,10 @@ pub struct SubjectModelImpl<'a> {
 
 impl<'a> arithmetic_coding::fixed_length::Model for SubjectModelImpl<'a> {
     type Symbol = u32;
-    type ValueError = Infallible;
+    type Error = Infallible;
     type B = u64;
 
-    fn probability(&self, &token: &Self::Symbol) -> Result<Range<Self::B>, Self::ValueError> {
+    fn probability(&self, &token: &Self::Symbol) -> Result<Range<Self::B>, Self::Error> {
         let max = self.cdf[token as usize];
         let min = if token == 0 {
             0

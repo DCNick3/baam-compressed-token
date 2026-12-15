@@ -10,10 +10,10 @@ pub struct OutOfRangeError;
 
 impl<'a> arithmetic_coding::one_shot::Model for SubjectLengthModelImpl<'a> {
     type Symbol = u32;
-    type ValueError = OutOfRangeError;
+    type Error = OutOfRangeError;
     type B = u64;
 
-    fn probability(&self, &length: &Self::Symbol) -> Result<Range<Self::B>, Self::ValueError> {
+    fn probability(&self, &length: &Self::Symbol) -> Result<Range<Self::B>, Self::Error> {
         if length as usize >= self.cdf.len() {
             return Err(OutOfRangeError);
         }

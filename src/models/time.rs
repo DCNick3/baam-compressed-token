@@ -13,10 +13,10 @@ pub struct OutOfRangeError;
 
 impl arithmetic_coding::one_shot::Model for TimeModelImpl {
     type Symbol = u64;
-    type ValueError = OutOfRangeError;
+    type Error = OutOfRangeError;
     type B = u64;
 
-    fn probability(&self, &time: &Self::Symbol) -> Result<Range<Self::B>, Self::ValueError> {
+    fn probability(&self, &time: &Self::Symbol) -> Result<Range<Self::B>, Self::Error> {
         match time {
             0..EPOCH_START | EPOCH_END.. => Err(OutOfRangeError),
             val => {

@@ -16,9 +16,9 @@ where
 {
     fn from(e: arithmetic_coding::Error<E>) -> Self {
         match e {
-            arithmetic_coding::Error::Precision(_) => Self::ProgrammerError,
+            arithmetic_coding::Error::Config(_) => Self::ProgrammerError,
             arithmetic_coding::Error::Io(e) => Self::Io(e),
-            arithmetic_coding::Error::ValueError(e) => Self::from(e),
+            arithmetic_coding::Error::Model(e) => Self::from(e),
         }
     }
 }
@@ -52,10 +52,9 @@ where
 {
     fn from(value: fixed_length::Error<T>) -> Self {
         match value {
-            fixed_length::Error::UnexpectedEof | fixed_length::Error::UnexpectedSymbol => {
-                EncodeError::ProgrammerError
-            }
-            fixed_length::Error::Value(v) => Self::from(v),
+            fixed_length::Error::TooFewSymbols { .. }
+            | fixed_length::Error::TooManySymbols { .. } => EncodeError::ProgrammerError,
+            fixed_length::Error::Model(v) => Self::from(v),
         }
     }
 }
@@ -68,8 +67,8 @@ fn write_message(
 ) -> Result<(), EncodeError> {
     let mut bytes = [0u8; STORAGE_BYTES];
     let mut encoder = Encoder::new(
-        PRECISION,
         BitWriter::endian(&mut bytes[..PAYLOAD_BYTES], LittleEndian),
+        PRECISION,
     )
     .map_err(|_| EncodeError::ProgrammerError)?;
     write(&mut encoder)?;
@@ -122,8 +121,8 @@ pub fn encode_jwt_info(
 pub fn decode_jwt_info(reader: &mut Base45ishDecoder, ctx: &CodecContext) -> JwtInfo {
     let bytes = reader.bytes();
     let mut decoder = Decoder::new(
-        PRECISION,
         BitReader::endian(&bytes[..PAYLOAD_BYTES], LittleEndian),
+        PRECISION,
     )
     .expect("valid token precision");
 
@@ -194,8 +193,8 @@ pub fn encode_subject(
 pub fn decode_subject(bitreader: &mut Base45ishDecoder, ctx: &CodecContext) -> String {
     let bytes = bitreader.bytes();
     let mut decoder = Decoder::new(
-        PRECISION,
         BitReader::endian(&bytes[..PAYLOAD_BYTES], LittleEndian),
+        PRECISION,
     )
     .expect("valid token precision");
 

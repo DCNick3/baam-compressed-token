@@ -6,10 +6,10 @@ pub struct EnvironmentModelImpl {
 
 impl arithmetic_coding::one_shot::Model for EnvironmentModelImpl {
     type Symbol = u32;
-    type ValueError = Infallible;
+    type Error = Infallible;
     type B = u64;
 
-    fn probability(&self, &env_id: &Self::Symbol) -> Result<Range<Self::B>, Self::ValueError> {
+    fn probability(&self, &env_id: &Self::Symbol) -> Result<Range<Self::B>, Self::Error> {
         Ok(env_id as u64..env_id as u64 + 1)
     }
 

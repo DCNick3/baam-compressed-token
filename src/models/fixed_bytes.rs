@@ -6,10 +6,10 @@ pub struct FixedBytesModelImpl {
 
 impl arithmetic_coding::fixed_length::Model for FixedBytesModelImpl {
     type Symbol = u8;
-    type ValueError = Infallible;
+    type Error = Infallible;
     type B = u64;
 
-    fn probability(&self, &val: &Self::Symbol) -> Result<Range<Self::B>, Self::ValueError> {
+    fn probability(&self, &val: &Self::Symbol) -> Result<Range<Self::B>, Self::Error> {
         Ok(val as u64..val as u64 + 1)
     }
 

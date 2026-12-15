@@ -10,7 +10,7 @@ edition = "2024"
 
 [dependencies]
 bitstream-io = "4.4"
-arithmetic-coding = { git = "https://github.com/danieleades/arithmetic-coding.git", rev = "a66ebf05c5d0afa27c7b1ac37c517dcea923e915" }
+arithmetic-coding = "0.6"
 
 base64-simd = "0.8.0"
 thiserror = "2.0.11"
