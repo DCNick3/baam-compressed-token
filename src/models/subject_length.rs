@@ -8,12 +8,12 @@ pub struct SubjectLengthModelImpl<'a> {
 #[error("Subject length out of range")]
 pub struct OutOfRangeError;
 
-impl<'a> arithmetic_coding_core::one_shot::Model for SubjectLengthModelImpl<'a> {
+impl<'a> arithmetic_coding::one_shot::Model for SubjectLengthModelImpl<'a> {
     type Symbol = u32;
-    type ValueError = OutOfRangeError;
+    type Error = OutOfRangeError;
     type B = u64;
 
-    fn probability(&self, &length: &Self::Symbol) -> Result<Range<Self::B>, Self::ValueError> {
+    fn probability(&self, &length: &Self::Symbol) -> Result<Range<Self::B>, Self::Error> {
         if length as usize >= self.cdf.len() {
             return Err(OutOfRangeError);
         }
@@ -40,9 +40,8 @@ impl<'a> arithmetic_coding_core::one_shot::Model for SubjectLengthModelImpl<'a> 
     }
 }
 
-pub type SubjectLengthModel<'a> =
-    arithmetic_coding_core::one_shot::Wrapper<SubjectLengthModelImpl<'a>>;
+pub type SubjectLengthModel<'a> = SubjectLengthModelImpl<'a>;
 
 pub fn new(cdf: &[u32]) -> SubjectLengthModel {
-    SubjectLengthModel::new(SubjectLengthModelImpl { cdf })
+    SubjectLengthModelImpl { cdf }
 }

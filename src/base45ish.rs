@@ -6,9 +6,7 @@
 
 use std::ops::AddAssign;
 
-use crypto_bigint::{BitOps, CheckedMul, Limb, NonZero, Reciprocal, Zero};
-
-use crate::bit_io::{BitRead, BitWrite};
+use crypto_bigint::{CheckedMul, Limb, NonZero, Reciprocal, Zero};
 
 const BASE: u32 = 45;
 
@@ -17,6 +15,8 @@ const BASE: u32 = 45;
 /// pqrs can't read QR code versions 7 and up, so this is the upper limit of what is useful
 pub const MAX_LEN: u32 = 195;
 const BITS: u32 = 1072; // ceil(log2(BASE ** MAX_LEN)) + 1
+pub(crate) const PAYLOAD_BYTES: usize = (BITS / 8) as usize;
+pub(crate) const STORAGE_BYTES: usize = (ROUNDED_BITS / 8) as usize;
 const ROUNDED_BITS: u32 = BITS.next_multiple_of(64);
 
 type BigIntType = crypto_bigint::Uint<{ crypto_bigint::nlimbs!(ROUNDED_BITS) }>;
@@ -87,22 +87,20 @@ pub struct Base45ishEncodeError;
 
 pub struct Base45ishEncoder {
     number: BigIntType,
-    position: u32,
 }
 
 impl Base45ishEncoder {
+    pub(crate) fn set_bytes(&mut self, bytes: &[u8; STORAGE_BYTES]) {
+        self.number = BigIntType::from_le_slice(bytes);
+    }
+
     pub fn new() -> Self {
         Self {
             number: BigIntType::ZERO,
-            position: 0,
         }
     }
 
     pub fn finish(self, out: &mut String) -> Result<(), Base45ishEncodeError> {
-        if self.position >= BITS {
-            return Err(Base45ishEncodeError);
-        }
-
         let start = out.len();
 
         let reciprocal = Reciprocal::new(NonZero::new(Limb::from_u32(BASE)).unwrap());
@@ -128,15 +126,6 @@ impl Base45ishEncoder {
     }
 }
 
-impl BitWrite for Base45ishEncoder {
-    fn write_bit(&mut self, bit: bool) {
-        if self.position < BITS {
-            self.number.set_bit_vartime(self.position, bit.into());
-            self.position += 1;
-        }
-    }
-}
-
 #[derive(Debug, thiserror::Error)]
 pub enum Base45ishDecodeError {
     #[error("Too much data to decode")]
@@ -147,10 +136,20 @@ pub enum Base45ishDecodeError {
 
 pub struct Base45ishDecoder {
     number: BigIntType,
-    position: u32,
 }
 
 impl Base45ishDecoder {
+    pub(crate) fn bytes(&self) -> [u8; STORAGE_BYTES] {
+        let mut bytes = [0; STORAGE_BYTES];
+        for (out, word) in bytes
+            .chunks_exact_mut(size_of::<crypto_bigint::Word>())
+            .zip(self.number.as_words())
+        {
+            out.copy_from_slice(&word.to_le_bytes());
+        }
+        bytes
+    }
+
     pub fn new(encoded: &[u8]) -> Result<Self, Base45ishDecodeError> {
         if encoded.len() > MAX_LEN as usize {
             return Err(Base45ishDecodeError::Overflow);
@@ -170,23 +169,7 @@ impl Base45ishDecoder {
             number.add_assign(&BigIntType::from_u8(digit));
         }
 
-        Ok(Self {
-            number,
-            position: 0,
-        })
-    }
-}
-
-impl BitRead for Base45ishDecoder {
-    fn next_bit(&mut self) -> Option<bool> {
-        if self.position >= BITS {
-            return None;
-        }
-
-        let res = self.number.bit_vartime(self.position);
-        self.position += 1;
-
-        Some(res)
+        Ok(Self { number })
     }
 }
 
@@ -274,9 +257,14 @@ fn roundtrip() {
     ];
 
     let mut enc = Base45ishEncoder::new();
+    use bitstream_io::{BitRead, BitReader, BitWrite, BitWriter, LittleEndian};
+    let mut bytes = [0; STORAGE_BYTES];
+    let mut writer = BitWriter::endian(&mut bytes[..PAYLOAD_BYTES], LittleEndian);
     for bit in bits {
-        enc.write_bit(bit)
+        writer.write_bit(bit).unwrap();
     }
+    writer.byte_align().unwrap();
+    enc.set_bytes(&bytes);
 
     dbg!(&enc.number);
 
@@ -285,22 +273,13 @@ fn roundtrip() {
 
     dbg!(&encoded);
 
-    let mut dec = Base45ishDecoder::new(encoded.as_bytes()).unwrap();
+    let dec = Base45ishDecoder::new(encoded.as_bytes()).unwrap();
 
     dbg!(&dec.number);
 
-    let mut decoded = Vec::new();
-    while let Some(bit) = dec.next_bit() {
-        // we don't have a way to reliably detect end-of-file
-        // this is fine, the range coder will handle this for us
-        if decoded.len() >= bits.len() {
-            break;
-        }
-        decoded.push(bit);
+    let bytes = dec.bytes();
+    let mut reader = BitReader::endian(bytes.as_slice(), LittleEndian);
+    for bit in bits {
+        assert_eq!(reader.read_bit().unwrap(), bit);
     }
-
-    assert_eq!(bits.as_slice(), &decoded);
-
-    println!("{:?}", encoded);
-    println!("{} characters", encoded.len());
 }
